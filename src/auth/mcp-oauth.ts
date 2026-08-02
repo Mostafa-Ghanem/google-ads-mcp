@@ -33,6 +33,27 @@ export interface RegisteredClient {
   redirect_uris: string[];
 }
 
+/**
+ * OAuth redirect URIs must use HTTPS, except for loopback clients during local
+ * development. Arbitrary HTTP redirect URIs would allow authorization codes to
+ * travel over an unencrypted connection.
+ */
+export function isValidRegisteredRedirectUri(uri: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(uri);
+  } catch {
+    return false;
+  }
+
+  const isLoopback = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]";
+  const validScheme = parsed.protocol === "https:" || (parsed.protocol === "http:" && isLoopback);
+
+  // OAuth redirect URIs must not contain a fragment, and credentials in a
+  // redirect URI are never appropriate.
+  return validScheme && !parsed.hash && !parsed.username && !parsed.password;
+}
+
 function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -99,16 +120,9 @@ export async function handleRegister(env: Env, request: Request): Promise<Respon
   }
 
   for (const uri of redirectUris) {
-    let parsed: URL;
-    try {
-      parsed = new URL(uri);
-    } catch {
-      return oauthError("invalid_redirect_uri", `Not a valid URL: ${uri}`);
-    }
     // Loopback http is allowed for local MCP clients; everything else must be https.
-    const isLoopback = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]";
-    if (parsed.protocol !== "https:" && !isLoopback && parsed.protocol !== "http:") {
-      return oauthError("invalid_redirect_uri", `redirect_uri must use https: ${uri}`);
+    if (!isValidRegisteredRedirectUri(uri)) {
+      return oauthError("invalid_redirect_uri", `redirect_uri must use https (or loopback http): ${uri}`);
     }
   }
 

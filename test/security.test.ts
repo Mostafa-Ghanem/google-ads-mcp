@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FORBIDDEN_LOG_KEYS, redact, summarize } from "../src/db/audit";
-import { isAllowedRedirectUri } from "../src/auth/mcp-oauth";
+import { isAllowedRedirectUri, isValidRegisteredRedirectUri } from "../src/auth/mcp-oauth";
 
 describe("audit redaction", () => {
   it("strips every credential-shaped key", () => {
@@ -64,5 +64,14 @@ describe("redirect URI allowlist", () => {
     expect(isAllowedRedirectUri(client, "https://claude.ai.evil.com/api/mcp/auth_callback")).toBe(false);
     expect(isAllowedRedirectUri(client, "https://claude.ai/api/mcp/auth_callbackX")).toBe(false);
     expect(isAllowedRedirectUri(client, "https://evil.example/callback")).toBe(false);
+  });
+
+  it("only permits HTTPS or loopback HTTP during registration", () => {
+    expect(isValidRegisteredRedirectUri("https://claude.ai/api/mcp/auth_callback")).toBe(true);
+    expect(isValidRegisteredRedirectUri("http://localhost:6274/oauth/callback")).toBe(true);
+    expect(isValidRegisteredRedirectUri("http://127.0.0.1:6274/oauth/callback")).toBe(true);
+    expect(isValidRegisteredRedirectUri("http://evil.example/callback")).toBe(false);
+    expect(isValidRegisteredRedirectUri("http://localhost.evil.example/callback")).toBe(false);
+    expect(isValidRegisteredRedirectUri("https://claude.ai/callback#fragment")).toBe(false);
   });
 });

@@ -16,7 +16,7 @@
     "SUPPORT_EMAIL": "m.ghanem@grenadastudio.com",
     // Until the custom domain is attached, set this to the workers.dev URL
     // printed by `wrangler deploy`, e.g. https://grenada-google-ads-mcp.<sub>.workers.dev
-    "PUBLIC_BASE_URL": "https://google-ads-mcp.grenadastudio.com",
+    "PUBLIC_BASE_URL": "https://grenada-google-ads-mcp.aqaronesa.workers.dev",
     "GOOGLE_ADS_API_VERSION": "v24"
   },
 
@@ -24,7 +24,7 @@
     {
       "binding": "DB",
       "database_name": "grenada_google_ads_mcp",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "9a146338-56fd-4c0d-a1d5-206e5140a1f4",
       "migrations_dir": "migrations"
     }
   ],
@@ -32,11 +32,11 @@
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",
-      "id": "REPLACE_WITH_OAUTH_KV_ID"
+      "id": "72b0effa927747ab90641364cb107d28"
     },
     {
       "binding": "CACHE_KV",
-      "id": "REPLACE_WITH_CACHE_KV_ID"
+      "id": "a4696776a9e749ffb81f81cfc69891ae"
     }
   ],
 
