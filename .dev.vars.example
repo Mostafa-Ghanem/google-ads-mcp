@@ -1,0 +1,17 @@
+# Copy to `.dev.vars` for local development (`wrangler dev`).
+# .dev.vars is git-ignored. NEVER commit real values.
+# In production these are set with `wrangler secret put <NAME>`.
+#
+# The placeholder values below let the whole app boot, run tests and serve
+# every page locally. Google calls will fail with GOOGLE_ADS_API_ERROR until
+# the real values are in place — that is expected.
+
+GOOGLE_OAUTH_CLIENT_ID="PLACEHOLDER_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+GOOGLE_OAUTH_CLIENT_SECRET="PLACEHOLDER_GOOGLE_OAUTH_CLIENT_SECRET"
+GOOGLE_ADS_DEVELOPER_TOKEN="PLACEHOLDER_DEVELOPER_TOKEN"
+
+# Any string works; if it is not 32 raw bytes of base64 it is stretched with
+# SHA-256 into a 256-bit key. For production generate a real one:
+#   openssl rand -base64 32
+TOKEN_ENCRYPTION_KEY="PLACEHOLDER_TOKEN_ENCRYPTION_KEY_CHANGE_ME"
+MCP_COOKIE_ENCRYPTION_KEY="PLACEHOLDER_COOKIE_ENCRYPTION_KEY_CHANGE_ME"

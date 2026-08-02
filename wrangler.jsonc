@@ -1,0 +1,53 @@
+// Grenada Google Ads MCP — Cloudflare Workers configuration.
+// Replace every REPLACE_WITH_* placeholder with the real IDs printed by wrangler.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "grenada-google-ads-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+
+  // Public, non-secret configuration. Secrets go through `wrangler secret put`.
+  "vars": {
+    "APP_NAME": "Grenada Google Ads MCP",
+    "APP_OWNER": "Mostafa Ghanem",
+    "APP_ORGANIZATION": "Grenada Studio",
+    "SUPPORT_EMAIL": "m.ghanem@grenadastudio.com",
+    // Until the custom domain is attached, set this to the workers.dev URL
+    // printed by `wrangler deploy`, e.g. https://grenada-google-ads-mcp.<sub>.workers.dev
+    "PUBLIC_BASE_URL": "https://google-ads-mcp.grenadastudio.com",
+    "GOOGLE_ADS_API_VERSION": "v24"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "grenada_google_ads_mcp",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "REPLACE_WITH_OAUTH_KV_ID"
+    },
+    {
+      "binding": "CACHE_KV",
+      "id": "REPLACE_WITH_CACHE_KV_ID"
+    }
+  ],
+
+  // Attach the custom domain only after the zone is on Cloudflare.
+  // Deploying with an unowned hostname here will fail.
+  // "routes": [
+  //   { "pattern": "google-ads-mcp.grenadastudio.com", "custom_domain": true }
+  // ],
+
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}
